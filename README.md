@@ -13,7 +13,7 @@ Agent teams usually fail in three ways: the author reviews their own draft and p
 ## Install
 
 ```bash
-npx skills add <your-github-user>/airtight
+npx skills add Nibecar-Cofeben/airtight
 ```
 
 Or copy the folder to `.agents/skills/airtight/` (project) or `~/.agents/skills/airtight/` (global). Needs Node 18+ for the CLI. Works with any agent that supports skills and can spawn subagents or fresh sessions.
