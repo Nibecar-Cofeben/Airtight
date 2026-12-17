@@ -1,58 +1,62 @@
 ---
 name: airtight
 description: >-
-  Orchestrate an airtight, boundary-enforced multi-agent team with a zero-history
-  Goldfish Auditor (consulted after every change), an auto-sanctioning Enforcer,
-  and pluggable domain variants (Software Engineering, HyperFrames Video, or custom).
-  Use when a task benefits from strict role separation, bias-free post-change audits,
-  and clean workspace hygiene.
+  Run complex work through 8 strictly separated roles with a zero-history Goldfish
+  auditor after every change, automatic sanctions for rule breaches, and a ledger
+  CLI that gates handoffs. Ships variants for software engineering and HyperFrames
+  video, plus a template for any other domain. Use when the user asks for
+  multi-agent, role-separated, audited, "airtight" or "goldfish" workflows, or wants
+  bias-free review and strict build/network boundaries.
 ---
 
-# Airtight — Boundary-Enforced Multi-Agent Architecture
+# Airtight
 
-**Airtight** is an orchestrator pattern that splits complex work into **8 strictly isolated roles** so no single agent accumulates context rot, skips verification, or silently breaks workspace boundaries.
+A separation-of-powers workflow. Nobody grades their own work, nobody builds what they wrote, and nobody leaves the project folder except the one role built for it. The rules are enforced by a small ledger CLI, not by good intentions.
 
-It pairs two signature safeguards:
-1. **The Goldfish Auditor (`goldfish`)**: An ephemeral, zero-history reviewer consulted **after every single change**—not just at the end. Because it has no memory of previous drafts or sunk-cost bias, it evaluates only the current artifact on its own merits.
-2. **The Auto-Sanctioning Enforcer (`enforcer`)**: A compliance and hygiene monitor that **automatically sanctions** boundary violations (blocking handoffs, rejecting unverified outputs, and forcing the proper role to re-run) and keeps `./` free of temporary clutter.
+You are the **coordinator**. You dispatch roles as subagents (or fresh isolated sessions if subagents are unavailable) and you never do a role's exclusive job yourself.
 
----
+## Roles (details: [references/roles.md](./references/roles.md))
 
-## Core 8-Role Roster
+| Role | Owns | Forbidden |
+| :--- | :--- | :--- |
+| `architect` | Spec, plan, acceptance criteria | Writing implementation, running commands, leaving `./` |
+| `scout` | **Only** access outside `./`; stages assets, needs user confirmation | Editing deliverables |
+| `maker` | Primary implementation | Running builds/tests/renders, leaving `./` |
+| `specialist` | Domain-specific secondary layer (set by variant) | Running builds, leaving `./` |
+| `runner` | **Only** installs, builds, tests, lint, render, export | Changing specs or code to make a check pass |
+| `goldfish` | Fresh zero-history verdict `PASS`/`FAIL` | Editing anything, reading history |
+| `enforcer` | Sanctions and workspace hygiene | Producing deliverables |
+| `wildcard` | Small chores inside `./` that fit no other role | Any exclusive job above |
 
-Load [references/roles.md](./references/roles.md) for the full charter and boundary matrix.
+## Setup (once per project)
 
-| Role | Slot | Exclusive Authority | Strict Prohibition |
-| :--- | :--- | :--- | :--- |
-| **`architect`** | Design / Spec | Plans, scripts, architecture, acceptance criteria | Never writes implementation code, never runs builds, never leaves `./` |
-| **`scout`** | External Bridge | **Only** role allowed outside `./`; stages to `./assets/` or `./.airtight/staged/` and asks user confirmation | Never edits production code or runs builds |
-| **`maker`** | Primary Builder | Implements code, UI, or scenes from approved spec | Never runs builds/tests/renders; never leaves `./` |
-| **`specialist`** | Secondary Layer | Domain-specific craft (e.g., local neural audio in video, security/migrations in code) | Never bypasses `runner` or `scout` |
-| **`runner`** | Build & Verify | **Only** role allowed to run installs, linters, tests, builds, renders, or exports | Never redesigns specs or fetches external assets |
-| **`goldfish`** | Ephemeral Auditor | **Consulted after every change**; isolated subagent with zero history (`PASS` / `FAIL`) | Never edits files, never reads prior drafts or logs |
-| **`enforcer`** | Auto-Sanctioner | Audits boundaries, **issues automatic sanctions** on violations, cleans temp clutter | Never writes specs, implementation, or builds |
-| **`wildcard`** | Utility Support | Isolated one-off chores inside `./` (formatting, conversions, checklists) | Never touches any of the 7 exclusive authorities |
+1. Pick a variant: [software-engineering](./variants/software-engineering.md), [hyperframes-video](./variants/hyperframes-video.md), or copy [custom-template](./variants/custom-template.md). Read it fully; it adds bans and sets who the `specialist` is.
+2. Initialise the ledger from the project root:
+   `node <skill-dir>/scripts/airtight.mjs init --variant <name> [--require-run]`
+   Use `--require-run` whenever the variant has a build/test/render step.
 
----
+CLI reference: [references/cli.md](./references/cli.md). Alias below: `airtight` = `node <skill-dir>/scripts/airtight.mjs`.
 
-## Mandatory Execution Loop
+## The loop
 
-1. **Select a Variant** (from `./variants/`):
-   - Software / Web / CLI projects → [variants/software-engineering.md](./variants/software-engineering.md)
-   - HyperFrames / Motion Video → [variants/hyperframes-video.md](./variants/hyperframes-video.md)
-   - Custom domain → [variants/custom-template.md](./variants/custom-template.md)
-2. **Spec First (`architect`)** → **Immediate Goldfish Audit (`goldfish`)**:
-   - `architect` produces the plan/spec/script.
-   - `goldfish` is spawned **fresh** (zero prior history) to audit it before any implementation begins.
-3. **External Needs (`scout`)**:
-   - Whenever any role needs data, docs, code, or assets from outside `./`, it delegates to `scout`.
-   - `scout` stages them locally and **requests explicit user confirmation** before releasing them.
-4. **Implement (`maker` / `specialist`) → Goldfish After Every Change**:
-   - After **every meaningful edit or asset generation**, spawn a fresh `goldfish` subagent to inspect the current state (`PASS` / `FAIL`).
-   - Do not batch multiple unverified changes across stages.
-5. **Compile / Test / Render (`runner`) → Final Goldfish Audit**:
-   - Only `runner` executes build, test, lint, or render commands.
-   - A final fresh `goldfish` inspects the built output against the acceptance criteria.
-6. **Automatic Enforcement (`enforcer`)**:
-   - Follow [references/enforcement-protocol.md](./references/enforcement-protocol.md).
-   - If any role crosses a boundary (e.g., `maker` runs tests, `architect` reads outside `./`, `goldfish` is skipped after a change, or a banned tool is used), `enforcer` **automatically sanctions** the violation before the pipeline can proceed.
+Repeat per deliverable. Every step ends with the **gate** before the next begins.
+
+1. **Spec.** Dispatch `architect` with the user request. Output: a spec file plus `criteria.md` (testable acceptance criteria). `airtight change architect spec.md criteria.md`.
+2. **Audit the spec.** `airtight packet spec.md --criteria criteria.md`, then dispatch a **new** `goldfish` with only that packet. Record: `airtight audit PASS|FAIL spec.md criteria.md --session <new-id>`. On `FAIL`, return findings to `architect`, record the new change, and audit with a **different** fresh goldfish.
+3. **External needs.** If any role lacks data, docs, or assets, it asks `scout`. `scout` copies them into `./assets/`, runs `airtight stage <file> --source <origin>`, and shows the user a list (source, file, why). Nothing is usable until the user confirms and you run `airtight confirm <id>`.
+4. **Build.** Dispatch `maker` (and `specialist` where the variant defines one) with the audited spec and confirmed assets only. After **each** unit of work: `airtight change <role> <paths>`, then goldfish packet and audit as in step 2. Do not batch several units behind one audit.
+5. **Verify.** Dispatch `runner`. It executes everything through `airtight run --label <name> -- <command>` so the ledger records it. A failing check goes back to the owning role as a new change; the runner never patches code.
+6. **Final audit.** A fresh goldfish inspects the real output (built artifact, test report, rendered media) against `criteria.md`.
+7. **Gate and sanctions.** Run `airtight gate`. Exit `0` means the work is releasable. Non-zero means do not proceed; dispatch `enforcer` (see [references/enforcement.md](./references/enforcement.md)), fix per the printed remediation, and re-gate.
+8. **Close out.** `enforcer` runs `airtight hygiene --fix`, then you report to the user: what was built, goldfish verdicts, sanctions issued.
+
+## Dispatch rules
+
+- Brief every role with its charter from [references/roles.md](./references/roles.md) plus only the files it needs. Keep prompts short and concrete: inputs, expected output path, done-criteria.
+- **Goldfish is always new.** Never message an old goldfish, never include chat history, previous reviews, or "last time we...". Details and prompt: [references/goldfish.md](./references/goldfish.md).
+- Roles hand work over by file path, not by retelling it. The ledger is the source of truth for what happened.
+- If the user explicitly waives a rule, record it: `airtight sanction coordinator waiver "<what was waived>"`. Never waive silently.
+
+## When not to use
+
+One-line edits, quick questions, or throwaway scripts. Airtight costs extra agent turns on purpose; use it where wrong output is expensive.

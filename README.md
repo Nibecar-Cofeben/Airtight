@@ -1,105 +1,94 @@
 # Airtight
 
-**One installable skill for boundary-enforced multi-agent execution, zero-history Goldfish audits after every change, and automatic sanctions.**
+**A multi-agent workflow where nobody grades their own work.**
 
-Most multi-agent setups fail in two predictable ways:
-1. **Context rot & sunk-cost bias** — the same agent that wrote a draft reviews it and convinces itself it's "good enough."
-2. **Boundary drift** — builders run half-baked tests, planners silently fetch unverified external files, and temporary clutter piles up in the workspace.
+Agent teams usually fail in three ways: the author reviews their own draft and passes it, the builder quietly runs half-checked code, and someone "just grabs" an unverified file from somewhere else. Airtight prevents these by design:
 
-**Airtight** solves both with an **8-role separation of powers**, a **Goldfish Auditor** consulted after every single change, an **Auto-Sanctioning Enforcer**, and **pluggable domain variants** so the architecture works across software engineering, video production, or your own custom workflows.
-
----
+- **8 roles with hard boundaries.** Only `runner` builds. Only `scout` leaves the project folder.
+- **Goldfish audits after every change.** A brand-new, zero-history reviewer sees only the current artifact and the acceptance criteria.
+- **Automatic sanctions.** Violations are voided, quarantined or halted, not just flagged.
+- **A ledger CLI that makes it checkable.** `gate` only opens if every change has a PASS for its exact content, nothing was edited unlogged, and external assets were confirmed by the user.
+- **Variants.** Software engineering and HyperFrames video included; a template makes it work for any domain.
 
 ## Install
 
-Install directly as a single skill via [`skills`](https://github.com/vercel-labs/skills):
-
 ```bash
-npx skills add <your-github-username>/airtight
+npx skills add <your-github-user>/airtight
 ```
 
-Or copy this directory into `.agents/skills/airtight/` (project-level) or `~/.agents/skills/airtight/` (global).
+Or copy the folder to `.agents/skills/airtight/` (project) or `~/.agents/skills/airtight/` (global). Needs Node 18+ for the CLI. Works with any agent that supports skills and can spawn subagents or fresh sessions.
 
----
+## Use
 
-## Architecture
+Ask your agent, for example:
+
+> Use airtight with the software-engineering variant to add rate limiting to the API.
+>
+> Use airtight with the hyperframes-video variant to make a 20 s vertical promo.
+
+The agent initialises the ledger, dispatches the roles, and only reports done when `airtight gate` exits 0.
+
+## The loop
 
 ```text
-User Request
-   │
-   ▼
-[1. architect] ──► [goldfish (fresh)] ──► PASS
-   │                                       │
-   ├─► (needs external data/assets?) ──► [2. scout] ──► User Confirmation ──► ./assets/
-   │
-   ▼
-[3. maker] + [4. specialist] ──► [goldfish (fresh after EVERY change)] ──► PASS
-   │
-   ▼
-[5. runner] (exclusive build/test/render) ──► [goldfish (fresh)] ──► PASS ──► Final Deliverable
-
-   ▲
-   │  Continuous monitoring & automatic sanctions on any boundary breach
-[7. enforcer] ◄──► [8. wildcard] (isolated utility chores)
+architect ──► goldfish ──► (scout ► user confirms) ──► maker / specialist ──► goldfish (after EVERY change)
+                                                                     │
+                                                       runner (only role that builds) ──► final goldfish
+                                                                     │
+                                                          gate ► enforcer (sanctions, hygiene) ► done
 ```
 
----
+## The roles
 
-## The 8 Roles
-
-| Role | Name | Exclusive Authority |
+| Role | Owns | Forbidden |
 | :--- | :--- | :--- |
-| **Architect** | `architect` | Specs, scripts, architecture, acceptance criteria |
-| **Scout** | `scout` | **Only** role allowed outside `./`; stages locally & requires user confirmation |
-| **Maker** | `maker` | Primary implementation (code, UI, scenes) |
-| **Specialist** | `specialist` | Domain-specific secondary layer (e.g., neural audio, migrations/security) |
-| **Runner** | `runner` | **Only** role allowed to run installs, linters, tests, builds, or renders |
-| **Goldfish** | `goldfish` | **Zero-history auditor** spawned fresh **after every change** (`PASS` / `FAIL`) |
-| **Enforcer** | `enforcer` | **Automatic sanctions** on rule breaches + workspace hygiene |
-| **Wildcard** | `wildcard` | One-off utility chores inside `./` without polluting core roles |
+| `architect` | Spec and acceptance criteria | Implementing, running commands |
+| `scout` | Only access outside `./`, user-confirmed | Editing deliverables |
+| `maker` | Primary implementation | Builds, tests, renders |
+| `specialist` | Domain secondary layer | Builds |
+| `runner` | Only installs, builds, tests, renders | Fixing others' work |
+| `goldfish` | Fresh PASS/FAIL verdicts | Editing, remembering |
+| `enforcer` | Sanctions and hygiene | Producing deliverables |
+| `wildcard` | Small chores | Any exclusive job |
 
----
+## CLI at a glance
 
-## Key Mechanics
+```bash
+airtight init --variant software-engineering --require-run
+airtight change maker src/                 # record a unit of work
+airtight packet src/ --criteria criteria.md  # history-free packet for the goldfish
+airtight audit PASS src/ --session gf-7    # session ids can't be reused
+airtight run --label tests -- npm test     # runner's logged execution
+airtight gate                              # exit 0 = releasable
+airtight hygiene --fix                     # archive clutter, delete nothing
+```
 
-### 1. The Goldfish Rule (`goldfish`)
-Inspired by ephemeral zero-context review patterns: **`goldfish` has no memory**. Every time `architect`, `maker`, `specialist`, or `runner` completes a change, a brand-new isolated `goldfish` instance inspects **only the current artifact and acceptance criteria**. No conversation history, no prior excuses.
+(`airtight` = `node scripts/airtight.mjs`.) Full reference in [references/cli.md](./references/cli.md).
 
-### 2. Automatic Sanctions (`enforcer`)
-The `enforcer` doesn't just suggest improvements—it **automatically blocks and remediates** violations:
-- **Outside `./` without `scout`?** → Quarantine & discard fetched data; force `scout` + user confirmation.
-- **Build/test/render run by `maker` instead of `runner`?** → Invalidate result; force `runner` re-run.
-- **Skipped `goldfish` after a change?** → Halt pipeline until a fresh audit runs.
-- **Banned tool/pattern used (e.g., robotic TTS in video)?** → Strike & reject artifact; force regeneration.
-
----
-
-## Extensible Variants
-
-Airtight is domain-agnostic out of the box and ships with pluggable variants in [`variants/`](./variants/):
-
-- **[Software Engineering](./variants/software-engineering.md)** — Web apps, APIs, CLIs, refactoring, and test-gated shipping.
-- **[HyperFrames Video](./variants/hyperframes-video.md)** — Programmatic `HTML + CSS + GSAP` video with Hook-First gates, local neural TTS (`loudnorm`), and FFmpeg verification.
-- **[Custom Template](./variants/custom-template.md)** — Drop in your own `variants/<domain>.md` to adapt the 8 roles and bans to any field.
-
----
-
-## Repository Layout
+## Layout
 
 ```text
 airtight/
-├── SKILL.md                          # Single installable entry-point skill
-├── README.md                         # Overview, install, and architecture
+├── SKILL.md                  entry point (the loop and dispatch rules)
+├── scripts/airtight.mjs      ledger + gate CLI, zero dependencies
 ├── references/
-│   ├── roles.md                      # 8-role charter & boundary matrix
-│   └── enforcement-protocol.md       # Goldfish cadence & automatic sanctions
+│   ├── roles.md              charters, prompts, boundary matrix
+│   ├── goldfish.md           the zero-history audit protocol and prompt
+│   ├── enforcement.md        sanction table and procedure
+│   └── cli.md                command reference
 └── variants/
-    ├── software-engineering.md       # Dev / engineering variant
-    ├── hyperframes-video.md          # HyperFrames + FFmpeg video variant
-    └── custom-template.md            # Template for new domain variants
+    ├── software-engineering.md
+    ├── hyperframes-video.md
+    └── custom-template.md
 ```
 
----
+## What it can't do
+
+The ledger proves consistency, not honesty: an agent could run something outside the wrapper. The enforcer cross-checks role reports against `run` entries and flags gaps. It's a guardrail, not a sandbox.
+
+## Add your own variant
+
+Copy [variants/custom-template.md](./variants/custom-template.md), answer five questions, and ship it.
 
 ## License
 

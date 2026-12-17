@@ -1,21 +1,27 @@
-# Variant: Software Engineering (Web, API, CLI)
+# Variant: Software engineering
 
-Use this variant when building features, refactoring modules, fixing bugs, or shipping full-stack apps.
+For features, bug fixes, refactors, APIs, CLIs and web apps. Initialise with `--variant software-engineering --require-run`.
 
-## Role Mapping
+## Role mapping
 
-| Core Role | Domain Specialization | Concrete Responsibilities |
-| :--- | :--- | :--- |
-| **`architect`** | System & Spec Architect | Writes technical spec, API/data contracts, edge-case list, and test acceptance criteria. |
-| **`scout`** | Docs & Dependency Researcher | Fetches external API docs, changelogs, or reference snippets outside `./`; stages to `./.airtight/staged/` and confirms with user. |
-| **`maker`** | Feature Implementer | Writes clean, modular production code and unit/integration test files without running test/build commands. |
-| **`specialist`** | Security & Data Specialist | Handles database migrations, auth/security rules, or performance-critical kernels. |
-| **`runner`** | CI & Build Operator | Runs `install`, typecheck, linter, unit/integration tests, and production builds. |
-| **`goldfish`** | Diff & Spec Auditor | Fresh subagent after **every** file/feature change: checks diff against spec, edge cases, code duplication, and error handling. |
-| **`enforcer`** | Boundary & Hygiene Enforcer | Sanctions `maker` if it runs tests directly, sanctions unconfirmed external snippets, archives scratch scripts. |
-| **`wildcard`** | Repo Utility | Generates changelogs, fixture JSONs, or markdown tables inside `./`. |
+| Role | Does |
+| :--- | :--- |
+| `architect` | `spec.md`: behaviour, interfaces, data shapes, edge cases, non-goals. `criteria.md`: concrete checks ("`POST /x` with empty body returns 400 and `{error}`"), including which tests must exist. |
+| `scout` | Fetches library docs, changelogs, API schemas from outside `./` into `assets/docs/`; user confirms. |
+| `maker` | Production code and test files. Does not execute anything. |
+| `specialist` | Security-sensitive or data-sensitive layer: auth rules, DB migrations, query performance, secrets handling. Skip if the task has none. |
+| `runner` | `install`, typecheck, lint, unit and integration tests, build, via `airtight run`. |
+| `goldfish` | Each audit packet = changed files + criteria. Checks: spec conformance, edge cases, error handling, duplicated logic, test quality (do tests really assert the criteria?), leaked secrets. For the final audit also gets the test report. |
+| `enforcer` | Sanctions maker-run tests, unlogged commands, unconfirmed docs, leftovers (`*.log`, scratch scripts). |
+| `wildcard` | Changelog entry, fixtures, README table. |
 
-## Variant-Specific Bans (Auto-Sanctioned by `enforcer`)
-- No hardcoded secrets, API keys, or environment assumptions.
-- No reporting tests as passing unless `runner` executed them after the final edit.
-- No skipping `goldfish` between implementation and build.
+## Bans (enforcer applies STRIKE & REJECT)
+
+- No hardcoded secrets, tokens, or machine-specific paths.
+- "Tests pass" is only valid if a `run` entry succeeded after the last change.
+- Tests must not be weakened, skipped, or deleted to get green; goldfish rejects it.
+- No new dependency without being named in the spec (and confirmed docs if it came from outside).
+
+## Packet tips
+
+Audit per unit (one module or feature slice). For large diffs, list the files in the packet; the goldfish may open each file directly but nothing else in the repo history.

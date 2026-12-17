@@ -1,28 +1,37 @@
-# Variant: Custom Domain Template
+# Variant template
 
-Copy this template to `variants/<your-domain>.md` to extend **Airtight** to any new workflow (e.g., Data Science, Technical Writing, Game Dev, Marketing Campaigns, 3D/Blender).
+Copy to `variants/<domain>.md` and fill it in. Examples of domains: technical writing, data analysis, game dev, marketing campaigns, 3D, research reports, infrastructure changes.
 
----
+Answer these five questions and the variant is done.
+
+1. **What is the artifact?** (document, dataset, scene, config, build)
+2. **Who is the `specialist`?** The one secondary craft that is not the main artifact (or "none").
+3. **What does the `runner` execute?** The exact commands that prove the artifact works (validators, builds, linters, renders). If none exist, say so and initialise without `--require-run`.
+4. **What must the goldfish look at, and how?** The real output, and the checks that matter in this domain.
+5. **What is banned?** Shortcuts that look like success but aren't.
 
 ```markdown
-# Variant: <Domain Name>
+# Variant: <name>
 
-Describe when to activate this variant.
+When to use / init command: `airtight init --variant <name> [--require-run]`
 
-## Role Mapping
+## Role mapping
+| Role | Does |
+| :--- | :--- |
+| architect | ... |
+| scout | ... |
+| maker | ... |
+| specialist | ... |
+| runner | ... |
+| goldfish | ... (what is in the packet, what output to open) |
+| enforcer | ... |
+| wildcard | ... |
 
-| Core Role | Domain Specialization | Concrete Responsibilities |
-| :--- | :--- | :--- |
-| **`architect`** | <Title> | <Specs, plans, acceptance criteria> |
-| **`scout`** | <Title> | <External research/assets staged to `./assets/` + user confirmation> |
-| **`maker`** | <Title> | <Primary artifact creation> |
-| **`specialist`** | <Title> | <Secondary craft or specialized layer> |
-| **`runner`** | <Title> | <Exclusive CLI/build/validation/export commands> |
-| **`goldfish`** | <Title> | <What to inspect after EVERY change with zero history> |
-| **`enforcer`** | <Title> | <Automatic sanctions + temp/stale cleanup rules> |
-| **`wildcard`** | <Title> | <Isolated utility chores inside `./`> |
+## Bans (STRIKE & REJECT)
+- ...
 
-## Variant-Specific Bans (Auto-Sanctioned by `enforcer`)
-- <Ban 1>
-- <Ban 2>
+## Gates specific to this domain
+- ...
 ```
+
+Good variants are short. Don't restate the core rules; only add what is domain-specific.
