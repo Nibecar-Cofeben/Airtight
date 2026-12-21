@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/logo.jpg" alt="Airtight logo" width="128" />
+</p>
+
 # Airtight
 
 **A multi-agent workflow where nobody grades their own work.**
@@ -70,6 +74,7 @@ airtight hygiene --fix                     # archive clutter, delete nothing
 ```text
 airtight/
 ├── SKILL.md                  entry point (the loop and dispatch rules)
+├── assets/logo.jpg           project logo
 ├── scripts/airtight.mjs      ledger + gate CLI, zero dependencies
 ├── references/
 │   ├── roles.md              charters, prompts, boundary matrix
