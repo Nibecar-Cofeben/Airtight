@@ -3,10 +3,11 @@ name: airtight
 description: >-
   Run complex work through 8 strictly separated roles with a zero-history Goldfish
   auditor after every change, automatic sanctions for rule breaches, and a ledger
-  CLI that gates handoffs. Ships variants for software engineering and HyperFrames
-  video, plus a template for any other domain. Use when the user asks for
-  multi-agent, role-separated, audited, "airtight" or "goldfish" workflows, or wants
-  bias-free review and strict build/network boundaries.
+  CLI that gates handoffs. Ships variants for software engineering, frontend UI,
+  data analysis, content writing, security/infra, HyperFrames video, and 3D/Blender,
+  plus a template for any other domain. Use when the user asks for multi-agent,
+  role-separated, audited, "airtight" or "goldfish" workflows, or wants bias-free
+  review and strict build/network boundaries.
 ---
 
 # Airtight
@@ -30,7 +31,7 @@ You are the **coordinator**. You dispatch roles as subagents (or fresh isolated 
 
 ## Setup (once per project)
 
-1. Pick a variant: [software-engineering](./variants/software-engineering.md), [hyperframes-video](./variants/hyperframes-video.md), or copy [custom-template](./variants/custom-template.md). Read it fully; it adds bans and sets who the `specialist` is.
+1. Pick a variant: [software-engineering](./variants/software-engineering.md), [frontend-ui](./variants/frontend-ui.md), [data-analysis](./variants/data-analysis.md), [content-writing](./variants/content-writing.md), [security-infra](./variants/security-infra.md), [hyperframes-video](./variants/hyperframes-video.md), [3d-blender](./variants/3d-blender.md), or copy [custom-template](./variants/custom-template.md). Read it fully; it adds bans and sets who the `specialist` is.
 2. Initialise the ledger from the project root:
    `node <skill-dir>/scripts/airtight.mjs init --variant <name> [--require-run]`
    Use `--require-run` whenever the variant has a build/test/render step.

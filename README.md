@@ -12,7 +12,7 @@ Agent teams usually fail in three ways: the author reviews their own draft and p
 - **Goldfish audits after every change.** A brand-new, zero-history reviewer sees only the current artifact and the acceptance criteria.
 - **Automatic sanctions.** Violations are voided, quarantined or halted, not just flagged.
 - **A ledger CLI that makes it checkable.** `gate` only opens if every change has a PASS for its exact content, nothing was edited unlogged, and external assets were confirmed by the user.
-- **Variants.** Software engineering and HyperFrames video included; a template makes it work for any domain.
+- **Variants.** Ships with 7 domain variants (`software-engineering`, `frontend-ui`, `data-analysis`, `content-writing`, `security-infra`, `hyperframes-video`, `3d-blender`), plus a template for any other domain.
 
 ## Install
 
@@ -83,7 +83,12 @@ airtight/
 │   └── cli.md                command reference
 └── variants/
     ├── software-engineering.md
+    ├── frontend-ui.md
+    ├── data-analysis.md
+    ├── content-writing.md
+    ├── security-infra.md
     ├── hyperframes-video.md
+    ├── 3d-blender.md
     └── custom-template.md
 ```
 
