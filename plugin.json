@@ -1,0 +1,16 @@
+{
+  "name": "airtight",
+  "displayName": "Airtight",
+  "version": "1.0.0",
+  "logo": "assets/logo.jpg",
+  "description": "Boundary-enforced 8-role multi-agent workflow with zero-history Goldfish audits after every change, automatic sanctions, and pluggable domain variants.",
+  "suggestedPrompts": [
+    "Use airtight with the software-engineering variant to implement and audit this feature",
+    "Use airtight with the frontend-ui variant to build and visually verify this page",
+    "Use airtight with the hyperframes-video variant to produce a 20s vertical video"
+  ],
+  "author": {
+    "name": "Nibecar Cofeben"
+  },
+  "repository": "https://github.com/Nibecar-Cofeben/Airtight"
+}
